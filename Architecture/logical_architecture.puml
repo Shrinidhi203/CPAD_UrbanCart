@@ -1,0 +1,75 @@
+@startuml Logical_Architecture_UrbanCart
+
+title UrbanCart - Logical Architecture (N-Tier)
+
+skinparam packageStyle rectangle
+skinparam backgroundColor white
+
+package "Presentation Layer" <<UI>> {
+    [Login Screen] as Login
+    [Register Screen] as Register
+    [Dashboard / Product List] as Dashboard
+    [Product Detail Page] as Detail
+    [Search Component] as Search
+    [Cart View] as Cart
+    [Orders View] as Orders
+    [Address Management] as AddrMgmt
+    [Navigation Controller] as NavCtrl
+}
+
+package "Business Logic Layer" <<Service>> {
+    [Authentication Service] as AuthService
+    [Product Service] as ProductService
+    [Cart Service] as CartService
+    [Order Service] as OrderService
+    [Search Service] as SearchService
+}
+
+package "Data Access Layer" <<Repository>> {
+    [User Repository] as UserRepo
+    [Product Repository] as ProductRepo
+    [Cart Repository] as CartRepo
+    [Order Repository] as OrderRepo
+}
+
+package "Data Layer" <<Database>> {
+    database "User DB" as UserDB
+    database "Product DB" as ProductDB
+    database "Order DB" as OrderDB
+}
+
+package "External Services" <<External>> {
+    [Payment Gateway] as PayGW
+    [Notification Service] as NotifService
+}
+
+' Presentation -> Business Logic
+Login --> AuthService
+Dashboard --> ProductService
+Dashboard --> SearchService
+Detail --> ProductService
+Detail --> CartService
+Cart --> CartService
+Cart --> OrderService
+Search --> SearchService
+
+' Business Logic -> Data Access
+AuthService --> UserRepo
+ProductService --> ProductRepo
+CartService --> CartRepo
+OrderService --> OrderRepo
+OrderService --> PayGW
+
+' Data Access -> Data
+UserRepo --> UserDB
+ProductRepo --> ProductDB
+CartRepo --> OrderDB
+OrderRepo --> OrderDB
+
+' Navigation
+NavCtrl --> Login
+NavCtrl --> Dashboard
+NavCtrl --> Detail
+NavCtrl --> Cart
+
+@enduml

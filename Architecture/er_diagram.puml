@@ -1,0 +1,129 @@
+@startuml ER_Diagram_UrbanCart
+
+title UrbanCart - Entity Relationship Diagram
+
+skinparam backgroundColor white
+skinparam linetype ortho
+
+entity "User" as user {
+    * user_id : INTEGER <<PK>>
+    --
+    * first_name : VARCHAR(50)
+    * last_name : VARCHAR(50)
+    * email : VARCHAR(100) <<UNIQUE>>
+    * password_hash : VARCHAR(255)
+    phone : VARCHAR(15)
+    address : TEXT
+    city : VARCHAR(50)
+    state : VARCHAR(50)
+    pincode : VARCHAR(10)
+    * role : ENUM('customer', 'admin')
+    * created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity "Category" as category {
+    * category_id : INTEGER <<PK>>
+    --
+    * name : VARCHAR(100)
+    description : TEXT
+    image_url : VARCHAR(255)
+    * is_active : BOOLEAN
+}
+
+entity "Product" as product {
+    * product_id : INTEGER <<PK>>
+    --
+    * category_id : INTEGER <<FK>>
+    * name : VARCHAR(200)
+    * description : TEXT
+    * price : DECIMAL(10,2)
+    discount_percentage : DECIMAL(5,2)
+    * stock_quantity : INTEGER
+    * image_url : VARCHAR(255)
+    rating : DECIMAL(3,2)
+    * is_active : BOOLEAN
+    * created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity "Cart" as cart {
+    * cart_id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * created_at : TIMESTAMP
+    updated_at : TIMESTAMP
+}
+
+entity "CartItem" as cart_item {
+    * cart_item_id : INTEGER <<PK>>
+    --
+    * cart_id : INTEGER <<FK>>
+    * product_id : INTEGER <<FK>>
+    * quantity : INTEGER
+    * added_at : TIMESTAMP
+}
+
+entity "Order" as order {
+    * order_id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * total_amount : DECIMAL(12,2)
+    * status : ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')
+    * payment_method : VARCHAR(50)
+    * payment_status : ENUM('pending', 'completed', 'failed', 'refunded')
+    shipping_address : TEXT
+    * order_date : TIMESTAMP
+    delivered_date : TIMESTAMP
+}
+
+entity "OrderItem" as order_item {
+    * order_item_id : INTEGER <<PK>>
+    --
+    * order_id : INTEGER <<FK>>
+    * product_id : INTEGER <<FK>>
+    * quantity : INTEGER
+    * unit_price : DECIMAL(10,2)
+    * subtotal : DECIMAL(12,2)
+}
+
+entity "Review" as review {
+    * review_id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * product_id : INTEGER <<FK>>
+    * rating : INTEGER
+    comment : TEXT
+    * created_at : TIMESTAMP
+}
+
+entity "Address" as address {
+    * address_id : INTEGER <<PK>>
+    --
+    * user_id : INTEGER <<FK>>
+    * label : VARCHAR(50)
+    * full_address : TEXT
+    city : VARCHAR(50)
+    state : VARCHAR(50)
+    pincode : VARCHAR(10)
+    * is_default : BOOLEAN
+    * created_at : TIMESTAMP
+}
+
+' Relationships
+user ||--o{ address : "has"
+user ||--o{ cart : "has"
+user ||--o{ order : "places"
+user ||--o{ review : "writes"
+
+category ||--o{ product : "contains"
+
+cart ||--o{ cart_item : "has"
+cart_item }o--|| product : "references"
+
+order ||--o{ order_item : "contains"
+order_item }o--|| product : "references"
+
+product ||--o{ review : "receives"
+
+@enduml

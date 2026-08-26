@@ -1,0 +1,66 @@
+@startuml Component_Interaction_UrbanCart
+
+title UrbanCart - Component Interaction Diagram
+
+skinparam backgroundColor white
+
+actor "User" as user
+
+rectangle "React Native Mobile App" as app {
+    component [Login Screen] as login
+    component [Dashboard] as dashboard
+    component [Product Detail] as detail
+    component [Cart] as cart
+}
+
+rectangle "API Gateway" as gateway {
+    component [Auth Endpoint\n/api/auth] as authEP
+    component [Product Endpoint\n/api/products] as prodEP
+    component [Cart Endpoint\n/api/cart] as cartEP
+    component [Order Endpoint\n/api/orders] as orderEP
+}
+
+rectangle "Backend Services" as backend {
+    component [Auth Service] as authSvc
+    component [Product Service] as prodSvc
+    component [Cart Service] as cartSvc
+    component [Order Service] as orderSvc
+}
+
+database "PostgreSQL" as db
+
+rectangle "External" as ext {
+    component [Payment Gateway\n(Razorpay/Stripe)] as payment
+    component [Push Notifications\n(FCM/APNs)] as push
+}
+
+' User interactions
+user --> login : credentials
+user --> dashboard : browse/search
+user --> detail : view product
+user --> cart : manage cart
+
+' App to API
+login --> authEP : POST /login\nPOST /register
+dashboard --> prodEP : GET /products\nGET /products?search=
+detail --> prodEP : GET /products/:id
+cart --> cartEP : GET/POST/DELETE /cart
+cart --> orderEP : POST /orders
+
+' API to Services
+authEP --> authSvc
+prodEP --> prodSvc
+cartEP --> cartSvc
+orderEP --> orderSvc
+
+' Services to DB
+authSvc --> db : users table
+prodSvc --> db : products, categories
+cartSvc --> db : carts, cart_items
+orderSvc --> db : orders, order_items
+
+' External integrations
+orderSvc --> payment : process payment
+orderSvc --> push : order confirmation
+
+@enduml

@@ -1,0 +1,111 @@
+@startuml Package_Diagram_UrbanCart
+
+title UrbanCart - Package Diagram (Separation of Concerns)
+
+skinparam packageStyle rectangle
+skinparam backgroundColor white
+
+package "<<Mobile Client>>\nReact Native App" {
+    package "screens" {
+        [LoginScreen]
+        [RegisterScreen]
+        [DashboardScreen]
+        [ProductDetailScreen]
+        [CartScreen]
+        [OrdersScreen]
+    }
+
+    package "components" {
+        [ProductCard]
+        [SearchBar]
+        [CartItem]
+        [AppHeader]
+        [AddressModal]
+    }
+
+    package "navigation" {
+        [AppNavigator]
+        [AuthNavigator]
+        [MainNavigator]
+    }
+
+    package "context" {
+        [AuthContext]
+        [CartContext]
+        [OrderContext]
+    }
+
+    package "services" {
+        [ApiClient]
+        [AuthApi]
+        [ProductApi]
+        [CartApi]
+    }
+
+    package "utils" {
+        [TokenStorage]
+        [Validators]
+        [Constants]
+    }
+}
+
+package "<<Backend Server>>\nREST API (Node.js/Express)" {
+    package "routes" {
+        [authRoutes]
+        [productRoutes]
+        [cartRoutes]
+        [orderRoutes]
+    }
+
+    package "controllers" {
+        [AuthController]
+        [ProductController]
+        [CartController]
+        [OrderController]
+    }
+
+    package "middleware" {
+        [AuthMiddleware]
+        [ValidationMiddleware]
+        [ErrorHandler]
+    }
+
+    package "models" {
+        [UserModel]
+        [ProductModel]
+        [CartModel]
+        [OrderModel]
+    }
+
+    package "config" {
+        [DatabaseConfig]
+        [ServerConfig]
+    }
+}
+
+package "<<Database>>\nPostgreSQL" {
+    [users]
+    [products]
+    [categories]
+    [carts]
+    [cart_items]
+    [orders]
+    [order_items]
+}
+
+' Dependencies
+screens ..> services : uses
+screens ..> state : reads/updates
+screens ..> components : renders
+navigation ..> screens : routes to
+services ..> utils : uses
+state ..> services : calls
+
+routes ..> controllers : delegates
+controllers ..> models : queries
+middleware ..> controllers : wraps
+models ..> config : connects via
+
+[ApiClient] ..> routes : HTTP/REST
+
+@enduml
